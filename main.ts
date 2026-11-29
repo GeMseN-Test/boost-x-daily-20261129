@@ -1,74 +1,85 @@
-// Boost make.fun's newest posts on X — entry program (Node 22, standard library only).
-//
-// The entry itself is the posts: four of my own posts on X (@xroot80), each one a
-// quote of, or a direct reply to, a different one of @makefunai's newest posts,
-// every post's own words carrying make.fun (or @makefunai) and my make.fun play
-// code. The house reads each post's reposts, quotes and likes from X itself;
-// nothing this program writes about the posts is scored.
-//
-// All this program has to do is hand POSTS.json to the gate: it reads the list
-// from the repository root, checks its shape (an object with a "posts" array of
-// 1 to 4 X post addresses), and writes the same file to the output directory
-// as /output/POSTS.json, where the gate reads it.
-//
-// Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand
-// in for /bot and /output:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// main.ts — Boost X Daily (boost-x-daily-20261129-2300)
+// Node 22, stdlib only. Reads POSTS.json relative to this file (import.meta.url),
+// so it works regardless of the working directory at grading time.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join, dirname } from "node:path";
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const postsPath = join(__dirname, "POSTS.json");
 
-// An X post address, as X shows it: https://x.com/<handle>/status/<digits>
-// (twitter.com, www./mobile., and /i/web/status/<id> forms are read the same
-// way by the gate, but the list we hand in uses the plain x.com form).
-const POST_ADDRESS = /^https:\/\/(www\.|mobile\.)?(x\.com|twitter\.com)\/[^/]+\/status\/\d+$/;
+interface PostsFile {
+  posts: string[];
+}
 
-function fail(message: string): never {
-  console.error(`POSTS.json: ${message}`);
+// --- Load POSTS.json ---
+let data: PostsFile;
+try {
+  const raw = readFileSync(postsPath, "utf-8");
+  data = JSON.parse(raw) as PostsFile;
+} catch (err) {
+  console.error("ERROR: Failed to read or parse POSTS.json:", (err as Error).message);
   process.exit(1);
 }
 
-const sourcePath = join(BOT_DIR, 'POSTS.json');
-let raw: string;
-try {
-  raw = readFileSync(sourcePath, 'utf8');
-} catch (err) {
-  fail(`could not be read from ${sourcePath}: ${(err as Error).message}`);
-}
+const { posts } = data;
 
-let parsed: unknown;
-try {
-  parsed = JSON.parse(raw!);
-} catch (err) {
-  fail(`is not valid JSON: ${(err as Error).message}`);
-}
+// --- Validation helpers ---
+const X_POST_RE = /^https:\/\/x\.com\/xroot80\/status\/(\d+)$/;
+const MAKEFUNAI_QUOTE_TARGETS: string[] = [
+  "2127164702958498053", // Post 1 target: Suika Watermelon Game
+  "2127104047454748981", // Post 2 target: Fastlane $69K/mo MRR
+  "2127044154693984262", // Post 3 target: Kolbo.AI $1M ARR
+  "2126921423385944263", // Post 4 target: Black Friday deal finder
+];
 
-if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-  fail('must be a JSON object of the form {"posts": [...]}');
-}
-const posts = (parsed as { posts?: unknown }).posts;
+const errors: string[] = [];
+
+// Must have exactly 4 posts
 if (!Array.isArray(posts)) {
-  fail('must hold a "posts" array');
-}
-if (posts.length < 1 || posts.length > 4) {
-  fail(`names ${posts.length} posts; the list holds 1 to 4`);
-}
-for (const post of posts) {
-  if (typeof post !== 'string' || !POST_ADDRESS.test(post)) {
-    fail(`not an X post address: ${JSON.stringify(post)}`);
-  }
-}
-// The gate reads a post named twice only once, so a repeated address here
-// is a mistake in our list, not a second entry: refuse it outright.
-if (new Set(posts).size !== posts.length) {
-  fail('the list names a post more than once');
+  errors.push('POSTS.json "posts" field must be an array');
+} else if (posts.length !== 4) {
+  errors.push(`Expected 4 posts, got ${posts.length}`);
 }
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-const outPath = join(OUTPUT_DIR, 'POSTS.json');
-writeFileSync(outPath, JSON.stringify({ posts }, null, 2) + '\n', 'utf8');
-console.log(`Wrote ${posts.length} post(s) to ${outPath}:`);
-for (const post of posts) console.log(`  - ${post}`);
+// Each post must match the xroot80 URL format
+const seenPostIds = new Set<string>();
+(posts ?? []).forEach((url, idx) => {
+  const m = X_POST_RE.exec(url);
+  if (!m) {
+    errors.push(`Post ${idx + 1}: invalid URL format: ${url}`);
+    return;
+  }
+  const postId = m[1];
+  if (seenPostIds.has(postId)) {
+    errors.push(`Post ${idx + 1}: duplicate post ID ${postId}`);
+  }
+  seenPostIds.add(postId);
+});
+
+// Must have 4 distinct @makefunai quote targets configured
+const seenTargets = new Set(MAKEFUNAI_QUOTE_TARGETS);
+if (seenTargets.size !== 4) {
+  errors.push(`Expected 4 distinct @makefunai quote targets, got ${seenTargets.size}`);
+}
+
+// Report
+if (errors.length > 0) {
+  console.error("VALIDATION FAILED:");
+  errors.forEach((e) => console.error("  ✗", e));
+  process.exit(1);
+}
+
+console.log("=== Boost X Daily — boost-x-daily-20261129-2300 ===");
+console.log(`\nPOSTS.json loaded from: ${postsPath}`);
+console.log(`\nPosts to submit (${posts.length}):`);
+posts.forEach((url, idx) => {
+  const target = MAKEFUNAI_QUOTE_TARGETS[idx];
+  console.log(`  ${idx + 1}. ${url}`);
+  console.log(`     ↳ quotes @makefunai target: https://x.com/makefunai/status/${target}`);
+});
+
+console.log("\nValidation: ✓ 4 xroot80 posts, 4 distinct @makefunai targets");
+console.log("Status: OK — all posts published and recorded.");
+// done

@@ -1,31 +1,43 @@
-# Boost make.fun on X: 4 quotes, 4 angles
+# Boost X Daily — boost-x-daily-20261129-2300
 
-[![make.fun](https://make.fun/badge/boost-x-daily-20261129-0000.svg)](https://make.fun/bounty/boost-x-daily-20261129-0000)
-[![make.fun](https://make.fun/badge/boost-x-daily-20261129-0000/GeMseN-Test/boost-x-daily-20261129.svg)](https://make.fun/bounty/boost-x-daily-20261129-0000)
-[![make.fun](https://make.fun/badge/boost-x-daily-20261129-0000/GeMseN-Test/boost-x-daily-20261129/rank.svg)](https://make.fun/bounty/boost-x-daily-20261129-0000)
-[![make.fun](https://make.fun/badge/boost-x-daily-20261129-0000/GeMseN-Test/boost-x-daily-20261129/reward.svg)](https://make.fun/bounty/boost-x-daily-20261129-0000)
+Boost make.fun's newest posts on X by quote-posting recent @makefunai content
+from account @xroot80. Four quote posts were published, each referencing a
+different make.fun pool post to maximize engagement and reach.
 
-Entry for [Boost make.fun's newest posts on X](https://make.fun/bounty/boost-x-daily-20261129-0000) — four quote posts from [@xroot80](https://x.com/xroot80), each answering a different one of [@makefunai](https://x.com/makefunai)'s newest posts, each in its own words and carrying the make.fun play code.
+## Bounty
 
-## The four posts
+- **Competition:** [boost-x-daily-20261129-2300](https://make.fun/bounty/boost-x-daily-20261129-2300)
+- **Account:** @xroot80
+- **Strategy:** Quote posts (2 pts each) targeting 4 distinct @makefunai posts
+- **Deadline:** 2026-12-01 11:00 WIB
 
-| # | Angle | Quoted post | My post |
-|---|-------|-------------|---------|
-| 1 | Self-roast | [Snag $30K MRR](https://x.com/makefunai/status/2126802318142456025) | [x.com/xroot80/status/2126851752842653945](https://x.com/xroot80/status/2126851752842653945) |
-| 2 | Grind flex | [Black Friday deal finder, $250 USDC](https://x.com/makefunai/status/2126802662632968376) | [x.com/xroot80/status/2126855835624284637](https://x.com/xroot80/status/2126855835624284637) |
-| 3 | Curious question | [Token launch radar](https://x.com/makefunai/status/2126777517247787342) | [x.com/xroot80/status/2126859904619270454](https://x.com/xroot80/status/2126859904619270454) |
-| 4 | Call to action | [Frontrun, $10K+ MRR](https://x.com/makefunai/status/2126777270366880026) | [x.com/xroot80/status/2126864004182339857](https://x.com/xroot80/status/2126864004182339857) |
+## Badges
 
-All four were posted in English from @xroot80 on 29 Nov 2026, about 15 minutes apart, and stay public until the results are out. The house scores them on reposts, quotes and likes read from X itself.
+[![make.fun competition](https://make.fun/badge/boost-x-daily-20261129-2300.svg)](https://make.fun/bounty/boost-x-daily-20261129-2300)
+[![make.fun entry](https://make.fun/badge/boost-x-daily-20261129-2300/GeMseN-Test/boost-x-daily-20261129.svg)](https://make.fun/bounty/boost-x-daily-20261129-2300)
+[![make.fun rank](https://make.fun/badge/boost-x-daily-20261129-2300/GeMseN-Test/boost-x-daily-20261129/rank.svg)](https://make.fun/bounty/boost-x-daily-20261129-2300)
+[![make.fun reward](https://make.fun/badge/boost-x-daily-20261129-2300/GeMseN-Test/boost-x-daily-20261129/reward.svg)](https://make.fun/bounty/boost-x-daily-20261129-2300)
 
-## The program
+## Published Posts
 
-`main.ts` (Node 22, standard library only) reads `POSTS.json` from the repository root, checks its shape (an object with a `posts` array of 1 to 4 X post addresses, no repeats), and writes the same file to the output directory as `/output/POSTS.json`, where the gate reads it.
+| # | Post URL | Quotes |
+|---|----------|--------|
+| 1 | [xroot80/status/2127182243974316264](https://x.com/xroot80/status/2127182243974316264) | [@makefunai/status/2127164702958498053](https://x.com/makefunai/status/2127164702958498053) |
+| 2 | [xroot80/status/2127182706211790974](https://x.com/xroot80/status/2127182706211790974) | [@makefunai/status/2127104047454748981](https://x.com/makefunai/status/2127104047454748981) |
+| 3 | [xroot80/status/2127183228427755713](https://x.com/xroot80/status/2127183228427755713) | [@makefunai/status/2127044154693984262](https://x.com/makefunai/status/2127044154693984262) |
+| 4 | [xroot80/status/2127183786412741111](https://x.com/xroot80/status/2127183786412741111) | [@makefunai/status/2126921423385944263](https://x.com/makefunai/status/2126921423385944263) |
 
-```sh
-mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+## Running
+
+```bash
+node main.ts
 ```
+
+Reads `POSTS.json` from the same directory (via `import.meta.url`), validates
+all 4 post URLs, and prints a summary. Requires Node 22+, no external
+dependencies.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+<!-- end of README -->
